@@ -12,7 +12,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('ligne_commandes', function (Blueprint $table) {
-            $table->id();
+            $table->id();                                   // Clé primaire
+            $table->unsignedInteger('quantite');            // Quantité commandée
+            $table->decimal('prix_unitaire', 10, 2);        // Prix figé au moment de l'achat
+            $table->foreignId('commande_id')                // Commande concernée
+                ->constrained('commandes')
+                ->cascadeOnDelete();                      // Supprimer la commande supprime ses lignes
+            $table->foreignId('produit_id')                 // Produit acheté
+                ->constrained('produits')
+                ->restrictOnDelete();                     // Interdit de supprimer un produit déjà vendu
             $table->timestamps();
         });
     }

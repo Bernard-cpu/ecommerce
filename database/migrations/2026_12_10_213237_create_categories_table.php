@@ -12,8 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('categories', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
+            $table->id();                              // Clé primaire
+            $table->string('nom', 100)->unique();      // Nom unique de la catégorie
+            $table->text('description')->nullable();   // Description facultative
+            $table->timestamps();                      // created_at, updated_at
         });
     }
 

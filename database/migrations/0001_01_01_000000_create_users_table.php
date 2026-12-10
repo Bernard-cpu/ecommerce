@@ -12,13 +12,18 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
-            $table->rememberToken();
-            $table->timestamps();
+            $table->id();                                        // Clé primaire
+            $table->string('nom', 100);                          // Nom (remplace "name" de Laravel)
+            $table->string('prenom', 100);                       // Prénom
+            $table->string('email')->unique();                   // E-mail de connexion, unique
+            $table->timestamp('email_verified_at')->nullable();  // Date de vérification de l'e-mail
+            $table->string('password');                          // Mot de passe haché
+            $table->string('telephone', 20)->nullable();         // Numéro (utile pour Flooz/T-Money)
+            $table->string('adresse')->nullable();               // Adresse de livraison par défaut
+            $table->enum('role', ['client', 'admin'])
+                ->default('client');                           // Rôle : client par défaut
+            $table->rememberToken();                             // Option "se souvenir de moi"
+            $table->timestamps();  
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

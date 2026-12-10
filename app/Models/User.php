@@ -7,10 +7,11 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['nom', 'prenom', 'email', 'password', 'telephone', 'adresse', 'role'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -22,6 +23,25 @@ class User extends Authenticatable
      *
      * @return array<string, string>
      */
+
+    // Un client passe 0..n commandes
+    public function commandes(): HasMany
+    {
+        return $this->hasMany(Commande::class);
+    }
+
+    // Un client rédige 0..n avis
+    public function avis(): HasMany
+    {
+        return $this->hasMany(Avis::class);
+    }
+
+    // Raccourci pour vérifier si l'utilisateur est administrateur
+    public function estAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+    
     protected function casts(): array
     {
         return [
