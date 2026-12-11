@@ -12,8 +12,18 @@
             <p class="bg-blue-50 p-3 rounded mb-4">
                 Vous paierez {{ number_format($commande->montant_total, 0, ',', ' ') }} FCFA en espèces à la livraison.
             </p>
+        @elseif ($commande->paiement->statut === 'reussi')
+            {{-- Paiement validé --}}
+            <p class="bg-green-50 text-green-800 p-3 rounded mb-4">
+                Paiement reçu par {{ $commande->paiement->mode === 'flooz' ? 'Flooz' : 'T-Money' }}
+                (réf. {{ $commande->paiement->reference_transaction }}).
+            </p>
         @else
-            <p class="bg-yellow-50 p-3 rounded mb-4">Paiement en ligne en attente.</p>
+            {{-- Paiement en attente ou échoué : on propose de payer --}}
+            <p class="bg-yellow-50 p-3 rounded mb-4">
+                Paiement non finalisé.
+                <a href="{{ route('paiement.show', $commande) }}" class="text-blue-600 underline">Payer maintenant</a>
+            </p>
         @endif
 
         {{-- Détail des articles commandés --}}

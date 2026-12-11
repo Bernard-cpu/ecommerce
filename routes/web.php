@@ -7,6 +7,7 @@ use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PanierController;
 use App\Http\Controllers\CommandeController;
+use App\Http\Controllers\PaiementController;
 
 Route::get('/', [CatalogueController::class, 'index'])->name('catalogue.index');
 // Fiche d'un produit
@@ -51,4 +52,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/commande', [CommandeController::class, 'store'])->name('commande.store');
     Route::get('/commande/{commande}/confirmation', [CommandeController::class, 'confirmation'])
          ->name('commande.confirmation');
+    // Page de paiement simulée et traitement du résultat
+    Route::get('/commande/{commande}/paiement', [PaiementController::class, 'show'])->name('paiement.show');
+    Route::post('/commande/{commande}/paiement', [PaiementController::class, 'traiter'])->name('paiement.traiter');
 });

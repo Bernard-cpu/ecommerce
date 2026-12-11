@@ -82,9 +82,13 @@ class CommandeController extends Controller
 
         $panier->vider();
 
-        // Pour l'instant, tous les modes mènent à la confirmation ;
-        // au prochain épisode (US11), Flooz/T-Money redirigeront vers la page de paiement
-        return redirect()->route('commande.confirmation', $commande);
+        // Paiement à la livraison : rien à payer maintenant
+        if ($donnees['mode'] === 'livraison') {
+            return redirect()->route('commande.confirmation', $commande);
+        }
+
+        // Flooz ou T-Money : direction la page de paiement
+        return redirect()->route('paiement.show', $commande);
     }
 
     // Page de confirmation après la commande
