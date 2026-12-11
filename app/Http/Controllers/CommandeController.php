@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Commande;
+use App\Services\Panier;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class CommandeController extends Controller
+{
+    // US10 : récapitulatif du panier + formulaire d'adresse et de paiement
+    public function create(Panier $panier)
+    {
+        $articles = $panier->articles();
+
+        // Impossible de commander un panier vide
+        if ($articles->isEmpty()) {
+            return redirect()->route('panier.index')->with('erreur', 'Votre panier est vide.');
+        }
+
+        return view('commande.create', [
+            'articles' => $articles,
+            'total'    => $panier->calculerTotal(),
+        ]);
+    }
+
+    // US10 + US12 : enregistre la commande
+    public function store(Request $request, Panier $panier)
+    {
+        $donnees = $request->validate([
+            'adresse_livraison' => 'required|string|max:255',
+            'mode'              => 'required|in:flooz,tmoney,livraison',
+        ]);
+
+        $articles = $panier->articles();
+
+        if ($articles->isEmpty()) {
+            return redirect()->route('panier.index')->with('erreur', 'Votre panier est vide.');
+        }
+
+        // Re-vérifie le stock : il a pu changer depuis l'ajout au panier
+        foreach ($articles as $article) {
+            if ($article['quantite'] > $article['produit']->stock) {
+                return redirect()->route('panier.index')
+                    ->with('erreur', "Stock insuffisant pour {$article['produit']->nom}. Ajustez la quantité.");
+            }
+        }
+
+        // Transaction : soit tout est enregistré, soit rien (pas de commande sans lignes)
+        $commande = DB::transaction(function () use ($donnees, $articles, $panier) {
+            $total = $panier->calculerTotal();
+
+            // Commande "en attente" : le stock ne baissera qu'au paiement confirmé
+            $commande = Commande::create([
+                'reference'         => 'CMD-' . now()->format('Ymd') . '-' . strtoupper(Str::random(5)),
+                'montant_total'     => $total,
+                'adresse_livraison' => $donnees['adresse_livraison'],
+                'statut'            => 'en_attente',
+                'user_id'           => auth()->id(),
+            ]);
+
+            // Une ligne par produit, avec le prix figé au moment de l'achat
+            foreach ($articles as $article) {
+                $commande->ligneCommandes()->create([
+                    'produit_id'    => $article['produit']->id,
+                    'quantite'      => $article['quantite'],
+                    'prix_unitaire' => $article['produit']->prix,
+                ]);
+            }
+
+            // Paiement associé, en attente lui aussi
+            $commande->paiement()->create([
+                'mode'    => $donnees['mode'],
+                'montant' => $total,
+                'statut'  => 'en_attente',
+            ]);
+
+            return $commande;
+        });
+
+        $panier->vider();
+
+        // Pour l'instant, tous les modes mènent à la confirmation ;
+        // au prochain épisode (US11), Flooz/T-Money redirigeront vers la page de paiement
+        return redirect()->route('commande.confirmation', $commande);
+    }
+
+    // Page de confirmation après la commande
+    public function confirmation(Commande $commande)
+    {
+        // Un client ne peut voir que SES commandes
+        abort_if($commande->user_id !== auth()->id(), 403);
+
+        // Charge les lignes, leurs produits et le paiement en une fois
+        $commande->load('ligneCommandes.produit', 'paiement');
+
+        return view('commande.confirmation', compact('commande'));
+    }
+}

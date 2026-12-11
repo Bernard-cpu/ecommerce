@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\ProduitController;
 use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PanierController;
+use App\Http\Controllers\CommandeController;
 
 Route::get('/', [CatalogueController::class, 'index'])->name('catalogue.index');
 // Fiche d'un produit
@@ -41,4 +42,13 @@ Route::prefix('panier')->name('panier.')->group(function () {
     Route::post('/ajouter/{produit}', [PanierController::class, 'ajouter'])->name('ajouter');
     Route::patch('/modifier/{produit}', [PanierController::class, 'modifier'])->name('modifier');
     Route::delete('/retirer/{produit}', [PanierController::class, 'retirer'])->name('retirer');
+});
+
+// Commande : connexion obligatoire
+// Un visiteur est envoyé vers /connexion, puis ramené ici automatiquement
+Route::middleware('auth')->group(function () {
+    Route::get('/commande/creer', [CommandeController::class, 'create'])->name('commande.create');
+    Route::post('/commande', [CommandeController::class, 'store'])->name('commande.store');
+    Route::get('/commande/{commande}/confirmation', [CommandeController::class, 'confirmation'])
+         ->name('commande.confirmation');
 });

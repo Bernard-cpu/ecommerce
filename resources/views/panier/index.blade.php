@@ -55,10 +55,10 @@
         {{-- Total et suite --}}
         <div class="bg-white rounded shadow p-4 mt-4 flex justify-between items-center">
             <p class="text-xl">Total : <span class="font-bold text-blue-700">{{ number_format($total, 0, ',', ' ') }} FCFA</span></p>
-            {{-- Bouton désactivé : la commande arrive au sprint 3 (US10) --}}
-            <button class="bg-gray-400 text-white px-6 py-3 rounded cursor-not-allowed" disabled>
+            
+            <a href="{{ route('commande.create') }}" class="bg-blue-600 text-white px-6 py-3 rounded">
                 Valider la commande
-            </button>
+            </a>
         </div>
     @endif
 @endsection
