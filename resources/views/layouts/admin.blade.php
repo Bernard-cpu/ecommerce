@@ -12,6 +12,7 @@
     <nav class="bg-gray-800 text-white p-4 flex gap-6">
         <span class="font-bold">Admin</span>
         <a href="{{ route('admin.categories.index') }}">Catégories</a>
+        <a href="{{ route('admin.produits.index') }}">Produits</a>
     </nav>
 
     <main class="max-w-5xl mx-auto p-6">
