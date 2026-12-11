@@ -17,6 +17,31 @@
         @endforeach
     </nav>
 
+    {{-- Formulaire de recherche : GET pour que les filtres apparaissent dans l'URL --}}
+    <form action="{{ route('catalogue.index') }}" method="GET"
+        class="bg-white p-4 rounded shadow mb-4 grid grid-cols-2 md:grid-cols-5 gap-3">
+
+        {{-- Garde la catégorie choisie pendant la recherche --}}
+        @if ($categorieActive)
+            <input type="hidden" name="categorie" value="{{ $categorieActive }}">
+        @endif
+
+        <input type="text" name="q" value="{{ request('q') }}" placeholder="Rechercher un produit..."
+            class="col-span-2 border rounded p-2">
+
+        <input type="number" name="prix_min" value="{{ request('prix_min') }}" min="0" placeholder="Prix min"
+            class="border rounded p-2">
+
+        <input type="number" name="prix_max" value="{{ request('prix_max') }}" min="0" placeholder="Prix max"
+            class="border rounded p-2">
+
+        <div class="col-span-2 md:col-span-1 flex gap-2">
+            <button class="flex-1 bg-blue-600 text-white rounded p-2">Filtrer</button>
+            {{-- Efface tous les filtres --}}
+            <a href="{{ route('catalogue.index') }}" class="flex-1 border rounded p-2 text-center">Effacer</a>
+        </div>
+    </form>
+
     {{-- Grille des produits : 2 colonnes sur mobile, 4 sur ordinateur --}}
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         @forelse ($produits as $produit)
@@ -40,7 +65,7 @@
                 </div>
             </a>
         @empty
-            <p class="col-span-full text-center text-gray-500">Aucun produit pour le moment.</p>
+            <p class="col-span-full text-center text-gray-500">Aucun produit ne correspond à votre recherche.</p>
         @endforelse
     </div>
 

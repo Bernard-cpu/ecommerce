@@ -8,21 +8,38 @@ use Illuminate\Http\Request;
 
 class CatalogueController extends Controller
 {
-    // US01 : liste des produits, filtrable par catégorie (?categorie=3)
-    public function index(Request $request)
+    // US01 + US07 : liste des produits, avec filtres catégorie, mot-clé et prix
+public function index(Request $request)
     {
-        // Seules les catégories qui ont au moins un produit apparaissent dans le menu
+        // Valide les filtres pour éviter des valeurs absurdes dans l'URL
+        $filtres = $request->validate([
+            'categorie' => 'nullable|integer',
+            'q'         => 'nullable|string|max:100',
+            'prix_min'  => 'nullable|numeric|min:0',
+            'prix_max'  => 'nullable|numeric|min:0',
+        ]);
+
         $categories = Categorie::has('produits')->orderBy('nom')->get();
+        $categorieActive = $filtres['categorie'] ?? null;
 
-        // Catégorie choisie dans l'URL (null si aucune)
-        $categorieActive = $request->query('categorie');
-
-        // when() n'ajoute le filtre que si une catégorie est choisie
         $produits = Produit::with('categorie')
-            ->when($categorieActive, fn ($requete) => $requete->where('categorie_id', $categorieActive))
+            // Filtre catégorie
+            ->when($categorieActive, fn ($r) => $r->where('categorie_id', $categorieActive))
+            // Mot-clé cherché dans le nom OU la description
+            // Les parenthèses (fonction) évitent que le OR annule les autres filtres
+            ->when($filtres['q'] ?? null, function ($r, $motCle) {
+                $r->where(function ($sous) use ($motCle) {
+                    $sous->where('nom', 'like', "%{$motCle}%")
+                        ->orWhere('description', 'like', "%{$motCle}%");
+                });
+            })
+
+            // Prix minimum et maximum
+            ->when($filtres['prix_min'] ?? null, fn ($r, $min) => $r->where('prix', '>=', $min))
+            ->when($filtres['prix_max'] ?? null, fn ($r, $max) => $r->where('prix', '<=', $max))
             ->latest()
             ->paginate(12)
-            ->withQueryString(); // Garde ?categorie=... dans les liens de pagination
+            ->withQueryString(); // Garde tous les filtres dans les liens de pagination
 
         return view('catalogue.index', compact('categories', 'produits', 'categorieActive'));
     }
