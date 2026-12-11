@@ -12,13 +12,35 @@
     <header class="bg-white shadow">
         <div class="max-w-6xl mx-auto p-4 flex justify-between items-center">
             <a href="{{ route('catalogue.index') }}" class="text-xl font-bold text-blue-700">Sabino Store</a>
-            {{-- Le panier et la connexion arriveront au sprint 2 --}}
+            <div class="flex items-center gap-4">
+                {{-- @auth : visible seulement si connecté --}}
+                @auth
+                    <span>Bonjour {{ auth()->user()->prenom }}</span>
+                    @if (auth()->user()->estAdmin())
+                        <a href="{{ route('admin.produits.index') }}" class="text-blue-600">Administration</a>
+                    @endif
+                    <form action="{{ route('deconnexion') }}" method="POST">
+                        @csrf
+                        <button class="text-red-600">Déconnexion</button>
+                    </form>
+                @endauth
+
+                {{-- @guest : visible seulement si NON connecté --}}
+                @guest
+                    <a href="{{ route('login') }}">Connexion</a>
+                    <a href="{{ route('inscription') }}" class="bg-blue-600 text-white px-3 py-1 rounded">Inscription</a>
+                @endguest
+            </div>
         </div>
     </header>
 
     <main class="max-w-6xl mx-auto p-4 flex-1 w-full">
         @yield('contenu')
     </main>
+
+    @if (session('succes'))
+    <div class="bg-green-100 text-green-800 p-3 rounded mb-4">{{ session('succes') }}</div>
+    @endif
 
     <footer class="bg-gray-800 text-gray-300 text-center p-4 text-sm">
         © {{ date('Y') }} Sabino Store – Lomé, Togo

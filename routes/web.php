@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\CategorieController;
 use App\Http\Controllers\Admin\ProduitController;
 use App\Http\Controllers\CatalogueController;
+use App\Http\Controllers\AuthController;
 
 Route::get('/', [CatalogueController::class, 'index'])->name('catalogue.index');
 // Fiche d'un produit
@@ -11,7 +12,7 @@ Route::get('/produits/{produit}', [CatalogueController::class, 'show'])->name('c
 
 // Groupe des routes d'administration : URL /admin/... et noms admin.xxx
 // (la protection par connexion admin sera ajoutée au sprint 2)
-Route::prefix('admin')->name('admin.')->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     // Crée toutes les routes CRUD sauf "show" (inutile pour une catégorie)
     Route::resource('categories', CategorieController::class)
          ->except(['show'])
@@ -20,3 +21,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::resource('produits', ProduitController::class)
          ->except(['show']);
 });
+
+// Accessibles seulement aux visiteurs NON connectés
+Route::middleware('guest')->group(function () {
+    Route::get('/inscription', [AuthController::class, 'formInscription'])->name('inscription');
+    Route::post('/inscription', [AuthController::class, 'inscrire']);
+    Route::get('/connexion', [AuthController::class, 'formConnexion'])->name('login'); // "login" : nom attendu par Laravel
+    Route::post('/connexion', [AuthController::class, 'connecter']);
+});
+
+// Déconnexion : seulement si connecté, et en POST (protégé par CSRF)
+Route::post('/deconnexion', [AuthController::class, 'deconnecter'])
+     ->middleware('auth')->name('deconnexion');
