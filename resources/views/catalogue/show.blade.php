@@ -39,10 +39,15 @@
             {{-- nl2br garde les retours à la ligne ; e() protège contre le code malveillant --}}
             <p class="text-gray-700 mb-6">{!! nl2br(e($produit->description)) !!}</p>
 
-            {{-- Bouton désactivé pour l'instant : le panier arrive au sprint 2 (US08) --}}
-            <button class="bg-gray-400 text-white px-6 py-3 rounded cursor-not-allowed" disabled>
-                Ajouter au panier
-            </button>
+            {{-- Formulaire d'ajout, seulement si le produit est en stock --}}
+            @if ($produit->estDisponible())
+                <form action="{{ route('panier.ajouter', $produit) }}" method="POST" class="flex gap-3">
+                    @csrf
+                    <input type="number" name="quantite" value="1" min="1" max="{{ $produit->stock }}"
+                        class="w-20 border rounded p-2">
+                    <button class="bg-blue-600 text-white px-6 py-3 rounded">Ajouter au panier</button>
+                </form>
+            @endif
         </div>
     </div>
 

@@ -13,6 +13,16 @@
         <div class="max-w-6xl mx-auto p-4 flex justify-between items-center">
             <a href="{{ route('catalogue.index') }}" class="text-xl font-bold text-blue-700">Sabino Store</a>
             <div class="flex items-center gap-4">
+                {{-- Lien du panier avec le nombre d'articles --}}
+                @php $nbArticles = app(\App\Services\Panier::class)->nombreArticles(); @endphp
+                <a href="{{ route('panier.index') }}" class="relative">
+                    🛒 Panier
+                    @if ($nbArticles > 0)
+                        <span class="absolute -top-2 -right-4 bg-red-600 text-white text-xs rounded-full px-1.5">
+                            {{ $nbArticles }}
+                        </span>
+                    @endif
+                </a>
                 {{-- @auth : visible seulement si connecté --}}
                 @auth
                     <span>Bonjour {{ auth()->user()->prenom }}</span>
@@ -40,6 +50,10 @@
 
     @if (session('succes'))
     <div class="bg-green-100 text-green-800 p-3 rounded mb-4">{{ session('succes') }}</div>
+    @endif
+
+    @if (session('erreur'))
+    <div class="bg-red-100 text-red-800 p-3 rounded mb-4">{{ session('erreur') }}</div>
     @endif
 
     <footer class="bg-gray-800 text-gray-300 text-center p-4 text-sm">

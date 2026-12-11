@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CategorieController;
 use App\Http\Controllers\Admin\ProduitController;
 use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PanierController;
 
 Route::get('/', [CatalogueController::class, 'index'])->name('catalogue.index');
 // Fiche d'un produit
@@ -33,3 +34,11 @@ Route::middleware('guest')->group(function () {
 // Déconnexion : seulement si connecté, et en POST (protégé par CSRF)
 Route::post('/deconnexion', [AuthController::class, 'deconnecter'])
      ->middleware('auth')->name('deconnexion');
+
+// Routes du panier : /panier/...
+Route::prefix('panier')->name('panier.')->group(function () {
+    Route::get('/', [PanierController::class, 'index'])->name('index');
+    Route::post('/ajouter/{produit}', [PanierController::class, 'ajouter'])->name('ajouter');
+    Route::patch('/modifier/{produit}', [PanierController::class, 'modifier'])->name('modifier');
+    Route::delete('/retirer/{produit}', [PanierController::class, 'retirer'])->name('retirer');
+});
