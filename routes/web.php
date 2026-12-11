@@ -1,7 +1,13 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\CategorieController;
 
-Route::get('/', function () {
-    return view('welcome');
+// Groupe des routes d'administration : URL /admin/... et noms admin.xxx
+// (la protection par connexion admin sera ajoutée au sprint 2)
+Route::prefix('admin')->name('admin.')->group(function () {
+    // Crée toutes les routes CRUD sauf "show" (inutile pour une catégorie)
+    Route::resource('categories', CategorieController::class)
+         ->except(['show'])
+         ->parameters(['categories' => 'categorie']); // {categorie} au lieu de {category}
 });
