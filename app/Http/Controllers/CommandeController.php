@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Commande;
 use App\Services\Panier;
+use App\Mail\ConfirmationCommande;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Mail;
 
 class CommandeController extends Controller
 {
@@ -82,8 +84,15 @@ class CommandeController extends Controller
 
         $panier->vider();
 
-        // Paiement à la livraison : rien à payer maintenant
+        // Paiement à la livraison : la commande est confirmée tout de suite
         if ($donnees['mode'] === 'livraison') {
+            try {
+                Mail::to($commande->user)->send(new ConfirmationCommande($commande));
+            } catch (\Throwable $e) {
+                // Un e-mail qui échoue ne doit jamais empêcher la commande : on note l'erreur dans les logs
+                report($e);
+            }
+
             return redirect()->route('commande.confirmation', $commande);
         }
 

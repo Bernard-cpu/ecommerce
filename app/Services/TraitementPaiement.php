@@ -4,8 +4,10 @@ namespace App\Services;
 
 use App\Models\Paiement;
 use App\Models\Produit;
+use App\Mail\ConfirmationCommande;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Mail;
 use RuntimeException;
 
 // Applique le résultat d'un paiement (réussi ou échoué) à la commande et au stock
@@ -14,26 +16,22 @@ class TraitementPaiement
     // Paiement réussi : statuts, référence de transaction et baisse du stock
     public function reussir(Paiement $paiement): void
     {
-        // Transaction : tout est appliqué, ou rien en cas d'erreur
-        DB::transaction(function () use ($paiement) {
-            // Relit le paiement en le verrouillant : empêche un double traitement
-            // si deux requêtes arrivent en même temps
+        // La transaction renvoie true si le paiement vient d'être traité, false s'il l'était déjà
+        $traite = DB::transaction(function () use ($paiement) {
             $paiement = Paiement::whereKey($paiement->id)->lockForUpdate()->first();
 
-            // Déjà traité : on ne fait rien (le stock ne doit baisser qu'une fois)
+            // Déjà traité : rien à refaire
             if ($paiement->statut === 'reussi') {
-                return;
+                return false;
             }
 
             $commande = $paiement->commande()->with('ligneCommandes')->first();
 
-            // Diminue le stock de chaque produit, seulement s'il en reste assez
             foreach ($commande->ligneCommandes as $ligne) {
                 $modifies = Produit::where('id', $ligne->produit_id)
                     ->where('stock', '>=', $ligne->quantite)
                     ->decrement('stock', $ligne->quantite);
 
-                // Aucune ligne modifiée = stock insuffisant : on annule toute la transaction
                 if ($modifies === 0) {
                     throw new RuntimeException('Stock insuffisant pour finaliser le paiement.');
                 }
@@ -42,11 +40,23 @@ class TraitementPaiement
             $paiement->update([
                 'statut'                => 'reussi',
                 'date_paiement'         => now(),
-                'reference_transaction' => 'SIM-' . strtoupper(Str::random(10)), // Fausse référence opérateur
+                'reference_transaction' => 'SIM-' . strtoupper(Str::random(10)),
             ]);
 
             $commande->update(['statut' => 'payee']);
+
+            return true;
         });
+
+        // E-mail envoyé APRÈS la transaction, et seulement si le paiement vient d'être validé
+        if ($traite) {
+            try {
+                $commande = $paiement->commande()->first();
+                Mail::to($commande->user)->send(new ConfirmationCommande($commande));
+            } catch (\Throwable $e) {
+                report($e); // Journalise l'erreur sans bloquer le client
+            }
+        }
     }
 
     // Paiement échoué : la commande reste "en_attente", le client pourra réessayer
