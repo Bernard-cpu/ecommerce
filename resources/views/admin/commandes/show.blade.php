@@ -73,4 +73,14 @@
             <p class="text-gray-500">Aucune action possible : commande terminée.</p>
         @endif
     </div>
+
+    {{-- Annulation possible tant que la commande n'est pas expédiée --}}
+    @if ($commande->peutEtreAnnulee())
+        <form action="{{ route('admin.commandes.annuler', $commande) }}" method="POST" class="mt-4"
+            onsubmit="return confirm('Annuler cette commande ? Les articles retourneront en stock.')">
+            @csrf
+            @method('PATCH')
+            <button class="text-red-600 underline">Annuler la commande</button>
+        </form>
+    @endif
 @endsection

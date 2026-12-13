@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Paiement;
 use App\Models\Produit;
 use App\Mail\ConfirmationCommande;
+use App\Services\GestionStock;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
@@ -27,15 +28,8 @@ class TraitementPaiement
 
             $commande = $paiement->commande()->with('ligneCommandes')->first();
 
-            foreach ($commande->ligneCommandes as $ligne) {
-                $modifies = Produit::where('id', $ligne->produit_id)
-                    ->where('stock', '>=', $ligne->quantite)
-                    ->decrement('stock', $ligne->quantite);
-
-                if ($modifies === 0) {
-                    throw new RuntimeException('Stock insuffisant pour finaliser le paiement.');
-                }
-            }
+            // Retire le stock (lève une exception si insuffisant, ce qui annule la transaction)
+            $this->stock->deduire($commande);
 
             $paiement->update([
                 'statut'                => 'reussi',
@@ -67,5 +61,10 @@ class TraitementPaiement
         }
 
         $paiement->update(['statut' => 'echoue']);
+    }
+
+    public function __construct(private GestionStock $stock)
+    {
+        
     }
 }

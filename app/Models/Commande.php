@@ -10,7 +10,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Commande extends Model
 {
     protected $fillable = ['reference', 'date_commande', 'montant_total',
-                           'adresse_livraison', 'statut', 'user_id'];
+                           'adresse_livraison', 'statut', 'user_id',
+                           'stock_deduit'];
 
     // Convertit date_commande en objet date
     protected $casts = ['date_commande' => 'datetime'];
@@ -71,5 +72,11 @@ class Commande extends Model
             $this->statut === 'expediee'                 => 'livree',
             default                                      => null, // en attente de paiement, livrée ou annulée
         };
+    }
+
+    // Une commande ne peut être annulée que tant qu'elle n'est pas expédiée
+    public function peutEtreAnnulee(): bool
+    {
+        return in_array($this->statut, ['en_attente', 'payee'], true);
     }
 }

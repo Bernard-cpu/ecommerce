@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Commande;
 use App\Services\Panier;
+use App\Services\GestionStock;
 use App\Mail\ConfirmationCommande;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
+use RuntimeException;
 
 class CommandeController extends Controller
 {
@@ -28,8 +30,8 @@ class CommandeController extends Controller
         ]);
     }
 
-    // US10 + US12 : enregistre la commande
-    public function store(Request $request, Panier $panier)
+    // US10 + US12 + US16 : enregistre la commande
+    public function store(Request $request, Panier $panier, GestionStock $stock)
     {
         $donnees = $request->validate([
             'adresse_livraison' => 'required|string|max:255',
@@ -42,7 +44,7 @@ class CommandeController extends Controller
             return redirect()->route('panier.index')->with('erreur', 'Votre panier est vide.');
         }
 
-        // Re-vérifie le stock : il a pu changer depuis l'ajout au panier
+        // Vérification rapide du stock pour un message précis avant d'aller plus loin
         foreach ($articles as $article) {
             if ($article['quantite'] > $article['produit']->stock) {
                 return redirect()->route('panier.index')
@@ -50,46 +52,52 @@ class CommandeController extends Controller
             }
         }
 
-        // Transaction : soit tout est enregistré, soit rien (pas de commande sans lignes)
-        $commande = DB::transaction(function () use ($donnees, $articles, $panier) {
-            $total = $panier->calculerTotal();
+        try {
+            $commande = DB::transaction(function () use ($donnees, $articles, $panier, $stock) {
+                $total = $panier->calculerTotal();
 
-            // Commande "en attente" : le stock ne baissera qu'au paiement confirmé
-            $commande = Commande::create([
-                'reference'         => 'CMD-' . now()->format('Ymd') . '-' . strtoupper(Str::random(5)),
-                'montant_total'     => $total,
-                'adresse_livraison' => $donnees['adresse_livraison'],
-                'statut'            => 'en_attente',
-                'user_id'           => auth()->id(),
-            ]);
-
-            // Une ligne par produit, avec le prix figé au moment de l'achat
-            foreach ($articles as $article) {
-                $commande->ligneCommandes()->create([
-                    'produit_id'    => $article['produit']->id,
-                    'quantite'      => $article['quantite'],
-                    'prix_unitaire' => $article['produit']->prix,
+                $commande = Commande::create([
+                    'reference'         => 'CMD-' . now()->format('Ymd') . '-' . strtoupper(Str::random(5)),
+                    'montant_total'     => $total,
+                    'adresse_livraison' => $donnees['adresse_livraison'],
+                    'statut'            => 'en_attente',
+                    'user_id'           => auth()->id(),
                 ]);
-            }
 
-            // Paiement associé, en attente lui aussi
-            $commande->paiement()->create([
-                'mode'    => $donnees['mode'],
-                'montant' => $total,
-                'statut'  => 'en_attente',
-            ]);
+                foreach ($articles as $article) {
+                    $commande->ligneCommandes()->create([
+                        'produit_id'    => $article['produit']->id,
+                        'quantite'      => $article['quantite'],
+                        'prix_unitaire' => $article['produit']->prix,
+                    ]);
+                }
 
-            return $commande;
-        });
+                $commande->paiement()->create([
+                    'mode'    => $donnees['mode'],
+                    'montant' => $total,
+                    'statut'  => 'en_attente',
+                ]);
+
+                // Paiement à la livraison : la commande est ferme, on réserve le stock maintenant.
+                // Pour Flooz/T-Money, il sera retiré seulement quand le paiement réussit.
+                if ($donnees['mode'] === 'livraison') {
+                    $stock->deduire($commande);
+                }
+
+                return $commande;
+            });
+        } catch (RuntimeException $e) {
+            // Stock épuisé entre-temps : toute la transaction est annulée, aucune commande créée
+            return redirect()->route('panier.index')->with('erreur', $e->getMessage());
+        }
 
         $panier->vider();
 
-        // Paiement à la livraison : la commande est confirmée tout de suite
+        // Paiement à la livraison : confirmation immédiate et e-mail
         if ($donnees['mode'] === 'livraison') {
             try {
                 Mail::to($commande->user)->send(new ConfirmationCommande($commande));
             } catch (\Throwable $e) {
-                // Un e-mail qui échoue ne doit jamais empêcher la commande : on note l'erreur dans les logs
                 report($e);
             }
 

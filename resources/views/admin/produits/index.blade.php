@@ -31,8 +31,10 @@
                     <td class="p-3">{{ $produit->categorie->nom }}</td>
                     {{-- Prix formaté : 15 000 FCFA --}}
                     <td class="p-3">{{ number_format($produit->prix, 0, ',', ' ') }} FCFA</td>
-                    {{-- Stock en rouge s'il est épuisé --}}
-                    <td class="p-3 {{ $produit->stock == 0 ? 'text-red-600 font-bold' : '' }}">{{ $produit->stock }}</td>
+                    {{-- Rouge si épuisé, orange si 5 ou moins --}}
+                    <td class="p-3 font-bold {{ $produit->stock == 0 ? 'text-red-600' : ($produit->stock <= 5 ? 'text-orange-500' : '') }}">
+                        {{ $produit->stock }}
+                    </td>
                     <td class="p-3 flex gap-3">
                         <a href="{{ route('admin.produits.edit', $produit) }}" class="text-blue-600">Modifier</a>
                         <form action="{{ route('admin.produits.destroy', $produit) }}" method="POST"

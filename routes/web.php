@@ -27,7 +27,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     
     Route::get('commandes', [AdminCommandeController::class, 'index'])->name('commandes.index');
     Route::get('commandes/{commande}', [AdminCommandeController::class, 'show'])->name('commandes.show');
-    Route::patch('commandes/{commande}/avancer', [AdminCommandeController::class, 'avancer'])->name('commandes.avancer');     
+    Route::patch('commandes/{commande}/avancer', [AdminCommandeController::class, 'avancer'])->name('commandes.avancer');
+    Route::patch('commandes/{commande}/annuler', [AdminCommandeController::class, 'annuler'])->name('commandes.annuler');     
 });
 
 // Accessibles seulement aux visiteurs NON connectés
