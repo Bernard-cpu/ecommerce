@@ -13,6 +13,7 @@
         <span class="font-bold">Admin</span>
         <a href="{{ route('admin.categories.index') }}">Catégories</a>
         <a href="{{ route('admin.produits.index') }}">Produits</a>
+        <a href="{{ route('admin.commandes.index') }}">Commandes</a>
     </nav>
 
     <main class="max-w-5xl mx-auto p-6">

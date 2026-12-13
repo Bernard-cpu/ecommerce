@@ -58,4 +58,18 @@ class Commande extends Model
             default      => 'bg-gray-100 text-gray-800',
         };
     }
+
+    // Renvoie le prochain statut logique, ou null s'il n'y a rien à faire
+    public function prochainStatut(): ?string
+    {
+        // Paiement à la livraison : pas d'attente de paiement en ligne
+        $livraison = $this->paiement->mode === 'livraison';
+
+        return match (true) {
+            $this->statut === 'en_attente' && $livraison => 'expediee',
+            $this->statut === 'payee'                    => 'expediee',
+            $this->statut === 'expediee'                 => 'livree',
+            default                                      => null, // en attente de paiement, livrée ou annulée
+        };
+    }
 }

@@ -8,6 +8,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PanierController;
 use App\Http\Controllers\CommandeController;
 use App\Http\Controllers\PaiementController;
+use App\Http\Controllers\Admin\CommandeController as AdminCommandeController;
 
 Route::get('/', [CatalogueController::class, 'index'])->name('catalogue.index');
 // Fiche d'un produit
@@ -23,6 +24,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 
     Route::resource('produits', ProduitController::class)
          ->except(['show']);
+    
+    Route::get('commandes', [AdminCommandeController::class, 'index'])->name('commandes.index');
+    Route::get('commandes/{commande}', [AdminCommandeController::class, 'show'])->name('commandes.show');
+    Route::patch('commandes/{commande}/avancer', [AdminCommandeController::class, 'avancer'])->name('commandes.avancer');     
 });
 
 // Accessibles seulement aux visiteurs NON connectés
