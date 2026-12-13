@@ -32,4 +32,30 @@ class Commande extends Model
     {
         return $this->hasOne(Paiement::class);
     }
+
+    // Texte lisible du statut, affiché au client
+    public function libelleStatut(): string
+    {
+        return match ($this->statut) {
+            'en_attente' => 'En attente',
+            'payee'      => 'Payée',
+            'expediee'   => 'Expédiée',
+            'livree'     => 'Livrée',
+            'annulee'    => 'Annulée',
+            default      => $this->statut,
+        };
+    }
+
+    // Classes Tailwind du badge selon le statut
+    public function couleurStatut(): string
+    {
+        return match ($this->statut) {
+            'en_attente' => 'bg-yellow-100 text-yellow-800',
+            'payee'      => 'bg-blue-100 text-blue-800',
+            'expediee'   => 'bg-purple-100 text-purple-800',
+            'livree'     => 'bg-green-100 text-green-800',
+            'annulee'    => 'bg-red-100 text-red-800',
+            default      => 'bg-gray-100 text-gray-800',
+        };
+    }
 }

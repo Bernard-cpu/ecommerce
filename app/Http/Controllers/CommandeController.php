@@ -111,4 +111,26 @@ class CommandeController extends Controller
 
         return view('commande.confirmation', compact('commande'));
     }
+
+    // US14 : liste des commandes du client connecté
+    public function index()
+    {
+        $commandes = auth()->user()->commandes()   // Relation définie dans le modèle User
+            ->with('paiement')                     // Évite une requête par ligne du tableau
+            ->latest('date_commande')              // Les plus récentes d'abord
+            ->paginate(10);
+
+        return view('commande.index', compact('commandes'));
+    }
+
+    // US14 : détail d'une commande
+    public function show(Commande $commande)
+    {
+        // Un client ne voit que SES commandes
+        abort_if($commande->user_id !== auth()->id(), 403);
+
+        $commande->load('ligneCommandes.produit', 'paiement');
+
+        return view('commande.show', compact('commande'));
+    }
 }

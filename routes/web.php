@@ -52,7 +52,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/commande', [CommandeController::class, 'store'])->name('commande.store');
     Route::get('/commande/{commande}/confirmation', [CommandeController::class, 'confirmation'])
          ->name('commande.confirmation');
+    
     // Page de paiement simulée et traitement du résultat
     Route::get('/commande/{commande}/paiement', [PaiementController::class, 'show'])->name('paiement.show');
     Route::post('/commande/{commande}/paiement', [PaiementController::class, 'traiter'])->name('paiement.traiter');
+    
+    // Historique des commandes du client
+    Route::get('/mes-commandes', [CommandeController::class, 'index'])->name('commande.index');
+    Route::get('/mes-commandes/{commande}', [CommandeController::class, 'show'])->name('commande.show');
 });
