@@ -23,6 +23,9 @@ return [
         'string'  => 'Le champ :attribute doit contenir au moins :min caractères.',
         'numeric' => 'Le champ :attribute doit être au moins égal à :min.',
     ],
+    'between' => [
+        'numeric' => 'Le champ :attribute doit être compris entre :min et :max.',
+    ],
 
     // Noms des champs affichés à l'utilisateur à la place des noms techniques
     'attributes' => [
@@ -34,5 +37,7 @@ return [
         'categorie_id' => 'catégorie',
         'email'        => 'e-mail',
         'password'     => 'mot de passe',
+        'note'         => 'note',
+        'commentaire'  => 'commentaire',
     ],
 ];

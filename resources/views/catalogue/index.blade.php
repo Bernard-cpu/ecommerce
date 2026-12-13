@@ -57,6 +57,10 @@
                 <div class="p-3">
                     <p class="text-xs text-gray-500">{{ $produit->categorie->nom }}</p>
                     <h2 class="font-semibold">{{ $produit->nom }}</h2>
+                    {{-- Note moyenne, affichée seulement si le produit a au moins un avis --}}
+                    @if ($produit->avis_avg_note)
+                        <p class="text-yellow-500 text-sm">★ {{ number_format($produit->avis_avg_note, 1, ',', '') }}</p>
+                    @endif
                     <p class="text-blue-700 font-bold">{{ number_format($produit->prix, 0, ',', ' ') }} FCFA</p>
                     {{-- Indique la rupture de stock --}}
                     @unless ($produit->estDisponible())

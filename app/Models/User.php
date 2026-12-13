@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Models\LigneCommande;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -11,7 +12,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['nom', 'prenom', 'email', 'password', 'telephone', 'adresse', 'role'])]
+#[Fillable(['nom', 'prenom', 'email', 'password', 
+    'telephone', 'adresse', 'role'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -48,5 +50,14 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    // Vrai si le client a reçu ce produit (commande livrée)
+    public function aAchete(Produit $produit): bool
+    {
+        return LigneCommande::where('produit_id', $produit->id)
+            ->whereHas('commande', fn ($q) => $q->where('user_id', $this->id)
+                                                ->where('statut', 'livree'))
+            ->exists();
     }
 }

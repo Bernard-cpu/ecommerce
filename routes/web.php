@@ -10,6 +10,7 @@ use App\Http\Controllers\CommandeController;
 use App\Http\Controllers\PaiementController;
 use App\Http\Controllers\Admin\CommandeController as AdminCommandeController;
 use App\Http\Controllers\Admin\TableauBordController;
+use App\Http\Controllers\AvisController;
 
 Route::get('/', [CatalogueController::class, 'index'])->name('catalogue.index');
 // Fiche d'un produit
@@ -69,4 +70,7 @@ Route::middleware('auth')->group(function () {
     // Historique des commandes du client
     Route::get('/mes-commandes', [CommandeController::class, 'index'])->name('commande.index');
     Route::get('/mes-commandes/{commande}', [CommandeController::class, 'show'])->name('commande.show');
+
+    // Gestion des avis
+    Route::post('/produits/{produit}/avis', [AvisController::class, 'store'])->name('avis.store');
 });
