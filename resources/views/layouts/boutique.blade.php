@@ -28,7 +28,7 @@
                     <a href="{{ route('commande.index') }}" class="text-blue-600">Mes commandes</a>
                     <span>Bonjour {{ auth()->user()->prenom }}</span>
                     @if (auth()->user()->estAdmin())
-                        <a href="{{ route('admin.produits.index') }}" class="text-blue-600">Administration</a>
+                        <a href="{{ route('admin.tableau') }}" class="text-blue-600">Administration</a>
                     @endif
                     <form action="{{ route('deconnexion') }}" method="POST">
                         @csrf

@@ -9,11 +9,6 @@
     @endphp
 
     <div class="max-w-md mx-auto bg-white p-6 rounded shadow">
-        {{-- Bandeau pour rappeler que ce n'est pas un vrai paiement --}}
-        <p class="bg-yellow-100 text-yellow-800 text-sm p-2 rounded mb-4 text-center">
-            MODE SIMULATION : aucun argent réel n'est débité
-        </p>
-
         <h1 class="text-xl font-bold mb-1">Paiement {{ $operateur }}</h1>
         <p class="text-gray-600 mb-4">Commande {{ $commande->reference }}</p>
 
@@ -37,13 +32,12 @@
             </div>
 
             {{-- Deux boutons : la valeur du bouton cliqué est envoyée dans "resultat" --}}
-            <p class="text-sm text-gray-500">Simulez la réponse de l'opérateur :</p>
             <div class="grid grid-cols-2 gap-3">
                 <button name="resultat" value="succes" class="bg-green-600 text-white py-2 rounded">
                     Valider le paiement
                 </button>
                 <button name="resultat" value="echec" class="bg-red-600 text-white py-2 rounded">
-                    Simuler un échec
+                    Annuler le paiement
                 </button>
             </div>
         </form>

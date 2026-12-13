@@ -57,7 +57,7 @@ class AuthController extends Controller
 
             // L'admin va vers son espace ; le client retourne là où il voulait aller
             if (Auth::user()->role === 'admin') {
-                return redirect()->route('admin.produits.index');
+                return redirect()->route('admin.tableau');
             }
             return redirect()->intended(route('catalogue.index'));
         }

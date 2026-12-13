@@ -11,6 +11,7 @@
     {{-- Barre de navigation de l'admin --}}
     <nav class="bg-gray-800 text-white p-4 flex gap-6">
         <span class="font-bold">Admin</span>
+        <a href="{{ route('admin.tableau') }}">Tableau de bord</a>
         <a href="{{ route('admin.categories.index') }}">Catégories</a>
         <a href="{{ route('admin.produits.index') }}">Produits</a>
         <a href="{{ route('admin.commandes.index') }}">Commandes</a>

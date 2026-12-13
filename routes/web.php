@@ -9,6 +9,7 @@ use App\Http\Controllers\PanierController;
 use App\Http\Controllers\CommandeController;
 use App\Http\Controllers\PaiementController;
 use App\Http\Controllers\Admin\CommandeController as AdminCommandeController;
+use App\Http\Controllers\Admin\TableauBordController;
 
 Route::get('/', [CatalogueController::class, 'index'])->name('catalogue.index');
 // Fiche d'un produit
@@ -17,6 +18,8 @@ Route::get('/produits/{produit}', [CatalogueController::class, 'show'])->name('c
 // Groupe des routes d'administration : URL /admin/... et noms admin.xxx
 // (la protection par connexion admin sera ajoutée au sprint 2)
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
+    // URL /admin : page d'accueil de l'administration
+    Route::get('/', TableauBordController::class)->name('tableau');
     // Crée toutes les routes CRUD sauf "show" (inutile pour une catégorie)
     Route::resource('categories', CategorieController::class)
          ->except(['show'])
